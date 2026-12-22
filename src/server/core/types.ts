@@ -50,6 +50,7 @@ export interface User {
   role: UserRole;
   avatarInitials: string;
   verificationStatus: VerificationStatus;
+  passwordHash?: string;
   createdAt: string;
 }
 

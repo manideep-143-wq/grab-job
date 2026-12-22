@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -67,6 +68,8 @@ export default function StudentGigsPage() {
   const [submitTarget, setSubmitTarget] = useState<StudentAppItem | null>(null);
   const [deliverableUrl, setDeliverableUrl] = useState("https://drive.google.com/file/d/demo-deliverable");
   const [notes, setNotes] = useState("");
+  const [disputeTarget, setDisputeTarget] = useState<StudentAppItem | null>(null);
+  const [disputeReason, setDisputeReason] = useState("");
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const [chatJob, setChatJob] = useState<{ id: string; title: string } | null>(null);
 
@@ -128,6 +131,29 @@ export default function StudentGigsPage() {
       await load();
     } else {
       setToast({ msg: data.error?.message ?? "Submission failed.", ok: false });
+    }
+    setTimeout(() => setToast(null), 5000);
+  }
+
+  async function handleRaiseDispute(e: React.FormEvent) {
+    e.preventDefault();
+    if (!disputeTarget?.submission) return;
+    const res = await fetch("/api/v1/disputes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        submissionId: disputeTarget.submission.id,
+        reason: disputeReason.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setToast({ msg: "Dispute opened — escrow locked pending Admin review.", ok: true });
+      setDisputeTarget(null);
+      setDisputeReason("");
+      await load();
+    } else {
+      setToast({ msg: data.error?.message ?? "Could not raise dispute.", ok: false });
     }
     setTimeout(() => setToast(null), 5000);
   }
@@ -237,6 +263,16 @@ export default function StudentGigsPage() {
                       </button>
                     )}
 
+                    {app.status === "SUBMITTED" && app.submission && (
+                      <button
+                        onClick={() => setDisputeTarget(app)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        Dispute
+                      </button>
+                    )}
+
                     {app.payout && (
                       <a
                         href="/student/wallet"
@@ -338,6 +374,45 @@ export default function StudentGigsPage() {
               className="w-full rounded-xl bg-slate-900 py-3 text-sm font-bold text-white hover:bg-indigo-600 transition"
             >
               Send for TL Verification
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Dispute Modal */}
+      {disputeTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
+          <form
+            onSubmit={handleRaiseDispute}
+            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-slate-900">Raise Payment / Review Dispute</h3>
+              <button
+                type="button"
+                onClick={() => setDisputeTarget(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Opening a dispute locks the escrow funds for <strong>{disputeTarget.job.title}</strong> until a Platform Admin reviews both sides.
+            </p>
+            <textarea
+              value={disputeReason}
+              onChange={(e) => setDisputeReason(e.target.value)}
+              rows={3}
+              required
+              minLength={10}
+              placeholder="Explain the issue clearly (min 10 characters)..."
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-rose-600 py-3 text-sm font-bold text-white hover:bg-rose-700"
+            >
+              Freeze Escrow &amp; Open Dispute
             </button>
           </form>
         </div>

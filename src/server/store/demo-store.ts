@@ -789,7 +789,6 @@ function createSeedDatabase(): GrabJobDatabase {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var __grabjobDb: GrabJobDatabase | undefined;
 }
 

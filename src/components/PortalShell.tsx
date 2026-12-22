@@ -317,12 +317,37 @@ export function PortalShell({
           <div className="flex h-full w-full max-w-sm flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b px-5 py-4">
               <p className="text-sm font-bold text-slate-900">Notifications</p>
-              <button
-                onClick={() => setNotifOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {(session?.unreadNotifications ?? 0) > 0 && (
+                  <button
+                    onClick={async () => {
+                      await fetch("/api/v1/notifications/read", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({}),
+                      });
+                      setSession((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              unreadNotifications: 0,
+                              notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+                            }
+                          : prev
+                      );
+                    }}
+                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700"
+                  >
+                    Mark all read
+                  </button>
+                )}
+                <button
+                  onClick={() => setNotifOpen(false)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
             <div className="flex-1 overflow-y-auto divide-y">
               {(session?.notifications ?? []).length === 0 ? (

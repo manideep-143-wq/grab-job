@@ -66,10 +66,10 @@ export default function LandingPage() {
 
           <div className="flex items-center gap-2.5">
             <Link
-              href="/company"
+              href="/auth/login"
               className="hidden sm:inline-flex items-center rounded-xl border bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
             >
-              Hire Students
+              Sign In
             </Link>
             <Link
               href="/student"

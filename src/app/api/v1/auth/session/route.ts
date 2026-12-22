@@ -17,8 +17,11 @@ export async function GET() {
     (n) => n.userId === user.id && !n.read
   ).length;
 
+  const { passwordHash: _omitted, ...safeUser } = user;
+  void _omitted;
+
   return NextResponse.json({
-    user,
+    user: safeUser,
     studentProfile,
     companies,
     unreadNotifications,

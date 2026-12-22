@@ -17,10 +17,13 @@ export async function GET() {
       openDisputes: db.disputes.filter((d) => d.status === "OPEN").length,
       ...reconciliation,
     },
-    users: db.users.map((u) => ({
-      ...u,
-      studentProfile: db.studentProfiles.find((p) => p.userId === u.id) ?? null,
-    })),
+    users: db.users.map(({ passwordHash: _omitted, ...u }) => {
+      void _omitted;
+      return {
+        ...u,
+        studentProfile: db.studentProfiles.find((p) => p.userId === u.id) ?? null,
+      };
+    }),
     companies: db.companies,
     disputes: db.disputes.map((d) => ({
       ...d,
